@@ -53,16 +53,30 @@ export function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: ROOT,
     stdio: "inherit",
+    shell: process.platform === "win32" && command === "pnpm",
     ...options,
   })
   if (result.status !== 0) {
-    throw new Error(`"${command} ${args.join(" ")}" uğursuz oldu`)
+    throw new Error(`"${command} ${args.join(" ")}" uÄŸursuz oldu`)
   }
 }
 
 /** Runs a command and returns trimmed stdout, or null if it fails. */
 export function capture(command, args, options = {}) {
   try {
+    if (process.platform === "win32" && command === "pnpm") {
+      return execFileSync(
+        "cmd.exe",
+        ["/d", "/s", "/c", "pnpm " + args.join(" ")],
+        {
+          cwd: ROOT,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+          ...options,
+        }
+      ).trim()
+    }
+
     return execFileSync(command, args, {
       cwd: ROOT,
       encoding: "utf8",
